@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
@@ -68,6 +69,7 @@ class MainActivity : Activity() {
                     status.text = "Iklan demo siap. Tekan tombol jika ingin menonton."
                     watchButton.text = "Tonton iklan demo"
                     watchButton.isEnabled = true
+                    watchButton.setOnClickListener { showRewardedAd() }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
@@ -89,11 +91,21 @@ class MainActivity : Activity() {
         }
 
         watchButton.isEnabled = false
-        ad.show(this) {
-            status.text = "Reward demo diberikan setelah penyelesaian iklan."
-        }
         rewardedAd = null
-        watchButton.text = "Memuat iklan berikutnya…"
-        loadRewardedAd()
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                status.text = "Iklan ditutup. Kamu bisa memilih apakah ingin menonton lagi."
+                watchButton.text = "Memuat iklan demo…"
+                loadRewardedAd()
+            }
+
+            override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
+                status.text = "Iklan tidak dapat ditampilkan. Silakan coba lagi nanti."
+                loadRewardedAd()
+            }
+        }
+        ad.show(this) {
+            status.text = "Reward demo diberikan oleh callback setelah iklan selesai."
+        }
     }
 }
