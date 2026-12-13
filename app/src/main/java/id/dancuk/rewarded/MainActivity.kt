@@ -1,12 +1,15 @@
 package id.dancuk.rewarded
 
 import android.app.Activity
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
@@ -19,21 +22,29 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var watchButton: Button
 
-    // Rewarded ad unit created in the AdMob account.
-    private val rewardedAdUnitId = "ca-app-pub-7115042622358641/8997895210"
+    // Google test unit is used in debug builds. The account's unit is used only in release builds.
+    private val rewardedAdUnitId: String
+        get() {
+            val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            return if (isDebuggable) {
+                "ca-app-pub-3940256099942544/5224354917"
+            } else {
+                "ca-app-pub-7115042622358641/8997895210"
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         status = TextView(this).apply {
-            text = "Menyiapkan iklan…"
+            text = "Menyiapkan iklan pengujian…"
             textSize = 16f
             gravity = Gravity.CENTER
         }
         watchButton = Button(this).apply {
-            text = "Muat iklan"
+            text = "Memuat iklan…"
             isEnabled = false
-            setOnClickListener { showRewardedAd() }
+            setOnClickListener { loadRewardedAd() }
         }
 
         val layout = LinearLayout(this).apply {
@@ -52,13 +63,14 @@ class MainActivity : Activity() {
         setContentView(layout)
 
         MobileAds.initialize(this) {
-            loadRewardedAd()
+            runOnUiThread { loadRewardedAd() }
         }
     }
 
     private fun loadRewardedAd() {
         watchButton.isEnabled = false
-        status.text = "Memuat iklan…"
+        watchButton.text = "Memuat iklan…"
+        status.text = "Memuat iklan pengujian…"
         RewardedAd.load(
             this,
             rewardedAdUnitId,
@@ -66,18 +78,21 @@ class MainActivity : Activity() {
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     rewardedAd = ad
-                    status.text = "Iklan siap. Tekan tombol jika ingin menonton."
+                    status.text = "Iklan berhasil dimuat. Tekan tombol untuk menontonnya."
                     watchButton.text = "Tonton iklan"
                     watchButton.isEnabled = true
                     watchButton.setOnClickListener { showRewardedAd() }
+                    Log.d("DancukAds", "Rewarded ad loaded. Unit: $rewardedAdUnitId")
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     rewardedAd = null
-                    status.text = "Iklan belum tersedia. Coba muat ulang nanti."
-                    watchButton.text = "Coba muat ulang"
+                    val detail = "Gagal memuat iklan. Kode: ${error.code}\nDomain: ${error.domain}\nPesan: ${error.message}"
+                    status.text = detail
+                    watchButton.text = "Coba lagi"
                     watchButton.isEnabled = true
                     watchButton.setOnClickListener { loadRewardedAd() }
+                    Log.e("DancukAds", "Rewarded ad failed: $error")
                 }
             }
         )
@@ -94,18 +109,22 @@ class MainActivity : Activity() {
         rewardedAd = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
-                status.text = "Iklan ditutup. Kamu bisa memilih apakah ingin menonton lagi."
-                watchButton.text = "Memuat iklan demo…"
-                loadRewardedAd()
+                status.text = "Iklan ditutup. Tekan Coba lagi jika ingin memuat iklan berikutnya."
+                watchButton.text = "Muat iklan berikutnya"
+                watchButton.isEnabled = true
+                watchButton.setOnClickListener { loadRewardedAd() }
             }
 
-            override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
-                status.text = "Iklan tidak dapat ditampilkan. Silakan coba lagi nanti."
-                loadRewardedAd()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                status.text = "Iklan gagal ditampilkan: ${error.code} — ${error.message}"
+                watchButton.text = "Coba lagi"
+                watchButton.isEnabled = true
+                watchButton.setOnClickListener { loadRewardedAd() }
+                Log.e("DancukAds", "Rewarded ad failed to show: $error")
             }
         }
         ad.show(this) {
-            status.text = "Reward diberikan melalui callback AdMob setelah pengguna memenuhi syarat reward."
+            status.text = "Reward diberikan oleh AdMob."
         }
     }
 }
