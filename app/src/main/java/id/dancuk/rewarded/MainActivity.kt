@@ -19,14 +19,14 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var watchButton: Button
 
-    // Google official test ad unit. Do not use test ads to generate revenue.
+    // Rewarded ad unit created in the AdMob account.
     private val rewardedAdUnitId = "ca-app-pub-7115042622358641/8997895210"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         status = TextView(this).apply {
-            text = "Menyiapkan iklan demo…"
+            text = "Menyiapkan iklan…"
             textSize = 16f
             gravity = Gravity.CENTER
         }
@@ -58,7 +58,7 @@ class MainActivity : Activity() {
 
     private fun loadRewardedAd() {
         watchButton.isEnabled = false
-        status.text = "Memuat iklan demo…"
+        status.text = "Memuat iklan…"
         RewardedAd.load(
             this,
             rewardedAdUnitId,
@@ -66,8 +66,8 @@ class MainActivity : Activity() {
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     rewardedAd = ad
-                    status.text = "Iklan demo siap. Tekan tombol jika ingin menonton."
-                    watchButton.text = "Tonton iklan demo"
+                    status.text = "Iklan siap. Tekan tombol jika ingin menonton."
+                    watchButton.text = "Tonton iklan"
                     watchButton.isEnabled = true
                     watchButton.setOnClickListener { showRewardedAd() }
                 }
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
             }
         }
         ad.show(this) {
-            status.text = "Reward demo diberikan oleh callback setelah iklan selesai."
+            status.text = "Reward diberikan melalui callback AdMob setelah pengguna memenuhi syarat reward."
         }
     }
 }
