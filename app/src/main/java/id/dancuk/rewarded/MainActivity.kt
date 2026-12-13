@@ -27,7 +27,7 @@ class MainActivity : Activity() {
         get() {
             val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
             return if (isDebuggable) {
-                "ca-app-pub-3940256099942544/5224354917"
+                "ca-app-pub-7115042622358641~6669776041"
             } else {
                 "ca-app-pub-7115042622358641/8997895210"
             }
