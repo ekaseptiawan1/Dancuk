@@ -1,22 +1,31 @@
-# Dancuk — AdMob Rewarded Ads Demo
+# Dancuk — Android AdMob Rewarded Ads
 
-A minimal native Android (Kotlin) sample showing an **opt-in Rewarded Ad** flow with Google's official test ad units.
+A native Android (Kotlin) starter app that integrates Google Mobile Ads SDK and displays a Rewarded Ad only after the user taps the watch button.
 
-## Important policy and safety notes
+## AdMob configuration
 
-- This project is a learning/demo app and uses Google's **test App ID and test rewarded-ad unit ID**.
-- It does not autoplay ads, loop ads, force repeated views, or reward users for invalid/artificial impressions.
-- A user must choose to tap the button. The next test ad is loaded after the current ad is dismissed.
-- Never click your own live ads or use test ads to generate revenue.
-- This demo does not implement cash payouts or a redeemable-points system.
-- Any future production publishing or monetization must be reviewed and handled by an eligible adult account holder in accordance with current AdMob requirements, privacy rules, and consent obligations.
+The app is configured with the App ID and Rewarded Ad Unit ID supplied for this project:
+
+- App ID: configured in `app/src/main/AndroidManifest.xml`
+- Rewarded Ad Unit ID: configured in `app/src/main/java/id/dancuk/rewarded/MainActivity.kt`
+
+Keep these IDs private to this project. Do not publish screenshots or logs containing account credentials.
+
+## Important AdMob policy notes
+
+- Ads are user-initiated; the app does not autoplay or loop ads.
+- The next ad is requested after the previous full-screen ad is dismissed, and the user must tap again to view it.
+- Never click your own ads, ask others to click them, or generate artificial/repeated impressions. This can be treated as invalid traffic and may lead to ad serving limits or account action.
+- A newly created ad unit may take up to about an hour to begin serving. Availability is not guaranteed; no-fill can occur.
+- Follow Google's current AdMob policies, consent/privacy requirements, and Play policy before distribution.
+- This starter does not provide cash payouts or a redeemable points wallet.
 
 ## Open in Android Studio
 
 1. Open this repository in Android Studio.
-2. Let Gradle sync complete (JDK 17 is required).
-3. Run the `app` configuration on an Android device or emulator.
-4. The app uses Google's official test ads; no personal AdMob account is needed for this demo.
+2. Use JDK 17 and allow Gradle sync to finish.
+3. Run the `app` configuration on a test device.
+4. Verify the app behavior and policy compliance before release.
 
 ## Project structure
 
@@ -38,4 +47,4 @@ A minimal native Android (Kotlin) sample showing an **opt-in Rewarded Ad** flow 
 - Kotlin Android plugin 2.0.21
 - Google Mobile Ads SDK 23.6.0
 
-This repository contains a starter implementation. Build and test it in Android Studio before distributing.
+This is a starter implementation; it has not yet been built or tested in Android Studio.
