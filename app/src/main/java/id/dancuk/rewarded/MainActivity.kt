@@ -22,22 +22,18 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var watchButton: Button
 
-    // Google test unit is used in debug builds. The account's unit is used only in release builds.
-    private val rewardedAdUnitId: String
-        get() {
-            val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-            return if (isDebuggable) {
-                "ca-app-pub-7115042622358641~6669776041"
-            } else {
-                "ca-app-pub-7115042622358641/8997895210"
-            }
-        }
+    // The Vivo V25e was registered as a test device in the AdMob dashboard.
+    // Use the publisher's Rewarded Ad Unit ID; AdMob serves test ads to registered test devices.
+    private val rewardedAdUnitId = "ca-app-pub-7115042622358641/8997895210"
+
+    private val isDebugBuild: Boolean
+        get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         status = TextView(this).apply {
-            text = "Menyiapkan iklan pengujian…"
+            text = "Menyiapkan iklan…"
             textSize = 16f
             gravity = Gravity.CENTER
         }
@@ -59,6 +55,26 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ))
+
+            if (isDebugBuild) {
+                addView(Button(this@MainActivity).apply {
+                    text = "Periksa iklan (Ad Inspector)"
+                    setOnClickListener {
+                        MobileAds.openAdInspector(this@MainActivity) { error ->
+                            runOnUiThread {
+                                status.text = if (error == null) {
+                                    "Pemeriksaan iklan selesai."
+                                } else {
+                                    "Ad Inspector gagal dibuka: $error"
+                                }
+                            }
+                        }
+                    }
+                }, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ))
+            }
         }
         setContentView(layout)
 
@@ -70,7 +86,7 @@ class MainActivity : Activity() {
     private fun loadRewardedAd() {
         watchButton.isEnabled = false
         watchButton.text = "Memuat iklan…"
-        status.text = "Memuat iklan pengujian…"
+        status.text = "Memuat iklan Rewarded…"
         RewardedAd.load(
             this,
             rewardedAdUnitId,
@@ -87,8 +103,7 @@ class MainActivity : Activity() {
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     rewardedAd = null
-                    val detail = "Gagal memuat iklan. Kode: ${error.code}\nDomain: ${error.domain}\nPesan: ${error.message}"
-                    status.text = detail
+                    status.text = "Gagal memuat iklan. Kode: ${error.code}\nDomain: ${error.domain}\nPesan: ${error.message}"
                     watchButton.text = "Coba lagi"
                     watchButton.isEnabled = true
                     watchButton.setOnClickListener { loadRewardedAd() }
@@ -109,7 +124,7 @@ class MainActivity : Activity() {
         rewardedAd = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
-                status.text = "Iklan ditutup. Tekan Coba lagi jika ingin memuat iklan berikutnya."
+                status.text = "Iklan ditutup. Tekan tombol untuk memuat iklan berikutnya."
                 watchButton.text = "Muat iklan berikutnya"
                 watchButton.isEnabled = true
                 watchButton.setOnClickListener { loadRewardedAd() }
