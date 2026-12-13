@@ -6,7 +6,7 @@
         android:label="Dancuk Rewarded Demo"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <!-- Google-provided sample App ID. Replace only when an eligible publisher configures their own app. -->
+        <!-- AdMob App ID created for this application. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-7115042622358641~6669776041" />
