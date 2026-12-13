@@ -20,7 +20,7 @@ class MainActivity : Activity() {
     private lateinit var watchButton: Button
 
     // Google official test ad unit. Do not use test ads to generate revenue.
-    private val rewardedAdUnitId = "ca-app-pub-3940256099942544/5224354917"
+    private val rewardedAdUnitId = "ca-app-pub-7115042622358641/8997895210"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
